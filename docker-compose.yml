@@ -1,0 +1,74 @@
+# Arrencada: docker compose up -d --build   ->   http://localhost:3000
+name: embat
+
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "${PORT:-3001}:3000"
+    environment:
+      MONGODB_URI: mongodb://embat:${MONGO_PASSWORD:-canvia-aquesta-clau}@mongo:27017/?authSource=admin
+      MONGODB_DB: embat
+      DEMO_MODE: ${DEMO_MODE:-true}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:3000}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      AI_WEBHOOK_URL: ${AI_WEBHOOK_URL:-}
+      AI_WEBHOOK_SECRET: ${AI_WEBHOOK_SECRET:-}
+      CLIMA_APT_URL: ${CLIMA_APT_URL:-}
+      CLIMA_APT_TOKEN: ${CLIMA_APT_TOKEN:-}
+      CLIMA_PDE_URL: ${CLIMA_PDE_URL:-}
+      CLIMA_PDE_TOKEN: ${CLIMA_PDE_TOKEN:-}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+      TWILIO_FORWARD_TO: ${TWILIO_FORWARD_TO:-}
+      TWILIO_STT_LANG: ${TWILIO_STT_LANG:-es-ES}
+      TWILIO_STT_ENGINE: ${TWILIO_STT_ENGINE:-google}
+      TWILIO_STT_MODEL: ${TWILIO_STT_MODEL:-telephony}
+      TWILIO_SAY_LANG: ${TWILIO_SAY_LANG:-}
+      TWILIO_SAY_VOICE: ${TWILIO_SAY_VOICE:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      FILL_MODEL: ${FILL_MODEL:-claude-haiku-5-5}
+      TZ: Europe/Madrid
+
+  # La base de dades no s'exposa fora de la xarxa interna de Docker
+  mongo:
+    image: mongo:8.0
+    restart: unless-stopped
+    command: ["mongod", "--wiredTigerCacheSizeGB", "0.5"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: embat
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:-canvia-aquesta-clau}
+    volumes:
+      - dades:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 20s
+
+  # Opcional, amb un domini propi: docker compose --profile https up -d --build
+  # El certificat és automàtic. Cal HTTPS perquè els mòbils donin la ubicació.
+  https:
+    image: caddy:2-alpine
+    profiles: ["https"]
+    restart: unless-stopped
+    depends_on: [app]
+    ports: ["80:80", "443:443"]
+    command: ["caddy", "reverse-proxy", "--from", "${DOMAIN:-localhost}", "--to", "app:3000"]
+    volumes:
+      - certificats:/data
+
+volumes:
+  dades:
+  certificats:

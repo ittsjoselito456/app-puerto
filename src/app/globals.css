@@ -1,0 +1,89 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "leaflet/dist/leaflet.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light;
+  --bg: #f4f4f5; --surface: #ffffff; --sunken: #f0f1f4; --ink: #151a33; --muted: #5a6078; --line: #dfe1e8;
+  --brand: #22378b; --brand-soft: #e8ebf8; --accent: #cf4517; --accent-ink: #ffffff; --accent-soft: #fdeee8;
+  --ok: #0a7f36; --ok-soft: #e3f5e9; --warn: #9a6200; --warn-fill: #f2a600; --warn-soft: #fdf2d8; --stop: #c62828; --stop-soft: #fde9e9;
+  --side: #1b2c74; --side-ink: #ffffff; --side-muted: #b9c3ee; --side-active: #304496;
+  --sea: #d5e3f1; --land: #f3f1ec; --series-1: #257de0; --series-2: #f47230; --grid: #e5e7ed;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d1124; --surface: #161b35; --sunken: #1d2342; --ink: #eef0fa; --muted: #a3aac8; --line: #2b3258;
+  --brand: #9db0ff; --brand-soft: #242d5a; --accent: #e8592a; --accent-ink: #ffffff; --accent-soft: #3a2230;
+  --ok: #5fcf86; --ok-soft: #153629; --warn: #f5bd4b; --warn-fill: #f2a600; --warn-soft: #3a2f1c; --stop: #ff8a8a; --stop-soft: #42202e;
+  --side: #121731; --side-ink: #ffffff; --side-muted: #a3aac8; --side-active: #29315f;
+  --sea: #16233f; --land: #232a49; --series-1: #338ced; --series-2: #e76624; --grid: #2b3258;
+}
+
+@theme inline {
+  --font-sans: "Archivo Variable", "Segoe UI", system-ui, sans-serif;
+  --color-bg: var(--bg); --color-surface: var(--surface); --color-sunken: var(--sunken); --color-ink: var(--ink); --color-muted: var(--muted); --color-line: var(--line);
+  --color-brand: var(--brand); --color-brand-soft: var(--brand-soft); --color-accent: var(--accent); --color-accent-ink: var(--accent-ink); --color-accent-soft: var(--accent-soft);
+  --color-ok: var(--ok); --color-ok-soft: var(--ok-soft); --color-warn: var(--warn); --color-warn-fill: var(--warn-fill); --color-warn-soft: var(--warn-soft); --color-stop: var(--stop); --color-stop-soft: var(--stop-soft);
+  --color-side: var(--side); --color-side-ink: var(--side-ink); --color-side-muted: var(--side-muted); --color-side-active: var(--side-active);
+  --color-sea: var(--sea); --color-land: var(--land);
+}
+
+@layer base {
+  html { font-size: 15px; -webkit-text-size-adjust: 100%; }
+  body { background: var(--bg); color: var(--ink); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-stretch: 108%; font-weight: 650; line-height: 1.15; text-wrap: balance; letter-spacing: -0.01em; }
+  button, [role="button"], summary, select, label[for] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2.5px solid var(--series-1); outline-offset: 2px; border-radius: 6px; }
+  ::selection { background: var(--brand); color: var(--surface); }
+  dialog { margin: auto; }
+}
+@utility tnum { font-variant-numeric: tabular-nums; }
+@utility figure { font-stretch: 104%; font-weight: 620; letter-spacing: -0.025em; line-height: 1; }
+
+@layer components {
+  .field { width: 100%; min-height: 42px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 8px 12px; color: var(--ink); }
+  .field::placeholder { color: var(--muted); opacity: .75; }
+  .field:hover { border-color: color-mix(in srgb, var(--muted) 55%, var(--line)); }
+  .field:focus { outline: 2.5px solid var(--series-1); outline-offset: -1px; border-color: transparent; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+}
+
+/* ---------- Diàlegs ---------- */
+dialog::backdrop { background: rgb(10 14 34 / .55); }
+dialog[open] { animation: puja .18s ease-out; }
+@keyframes puja { from { opacity: 0; transform: translateY(10px); } }
+
+/* ---------- Mapa ---------- */
+.leaflet-container { font: inherit; background: var(--sea); }
+.leaflet-tile-pane { filter: grayscale(.75) brightness(1.04) contrast(.94); }
+[data-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(190deg) grayscale(.55) brightness(.82) contrast(.92); }
+.leaflet-bar a, .leaflet-bar a:hover { background: var(--surface); color: var(--ink); border-color: var(--line); }
+.leaflet-bar { border: 1px solid var(--line) !important; border-radius: 8px; overflow: hidden; }
+.leaflet-control-attribution { background: color-mix(in srgb, var(--surface) 82%, transparent) !important; color: var(--muted); font-size: 10px; }
+.leaflet-control-attribution a { color: inherit; }
+.pin { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg); color: #fff; border: 2px solid #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .4); font-weight: 700; font-size: 13px; transition: scale .12s; }
+.pin > span { transform: rotate(45deg); }
+.pin:hover, .pin.sel { scale: 1.25; }
+.pin.p1 { background: #c62828; } .pin.p2 { background: #d9540f; } .pin.p3 { background: #22378b; } .pin.p4 { background: #656c85; }
+.pin.done { background: #0a7f36; }
+.pin.p1.nova::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 3px solid #c62828; animation: ona 1.8s ease-out infinite; }
+@keyframes ona { from { transform: scale(.55); opacity: .9; } to { transform: scale(1.25); opacity: 0; } }
+.zlabel { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transform: translate(-50%, 9px); padding: 3px 9px 3px 7px; border-radius: 999px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); font-size: 12px; font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / .18); }
+.zlabel i { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); }
+.zlabel.limitat i { background: var(--warn-fill); } .zlabel.aturat i { background: #c62828; border-radius: 2px; }
+
+[role="tablist"] { scrollbar-width: none; }
+
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
+
+/* ---------- Impressió (informe d'episodi) ---------- */
+@media print {
+  .no-print { display: none !important; }
+  :root, [data-theme="dark"] { --brand: #22378b; --brand-soft: #e8ebf8; --warn: #9a6200; --ok: #0a7f36; --stop: #c62828; --series-1: #257de0; --grid: #e5e7ed; --bg: #fff; --surface: #fff; --ink: #000; --muted: #444; --line: #ccc; --sunken: #f4f4f4; }
+  body { background: #fff; }
+  .card { break-inside: avoid; }
+  @page { margin: 14mm; }
+}
